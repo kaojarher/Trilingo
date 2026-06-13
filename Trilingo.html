@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trilingo 智慧隨身譯 - 快捷安裝面板</title>
+    <!-- 引入 JSZip 雲端庫 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, Microsoft JhengHei, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            padding: 40px 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.06);
+            border-top: 6px solid #1a73e8; /* 換成極客藍 */
+        }
+        h1 { color: #1a73e8; margin-top: 0; text-align: center; font-size: 28px; letter-spacing: 0.5px; }
+        p.subtitle { text-align: center; font-size: 15px; color: #666; margin-bottom: 25px; }
+        
+        .step-box {
+            background: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            box-sizing: border-box;
+        }
+        .step-num { font-weight: bold; color: #28a745; font-size: 16px; display: block; margin-bottom: 8px; }
+        
+        .btn-download {
+            display: block;
+            width: 100%;
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 6px rgba(26,115,232,0.2);
+        }
+        .btn-download:hover { background: #1557b0; transform: translateY(-1px); }
+        
+        .code-link { background: #e9ecef; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 14px; color: #d63384; font-weight: bold; }
+        ol { padding-left: 20px; margin: 5px 0 0 0; }
+        li { margin-bottom: 8px; font-size: 15px; color: #444; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Trilingo 智慧隨身譯</h1>
+    <p class="subtitle">英、日、法三語自動識別 ＋ 真人語音發音 ＋ 全局網頁生字本</p>
+    
+    <hr style="border:0; border-top:1px solid #eee; margin:20px 0;">
+
+    <div class="step-box">
+        <span class="step-num">步驟一：下載 Trilingo 安裝套件</span>
+        <p style="text-align:left; margin:5px 0 15px 0; color:#444; font-size: 14px;">
+            點擊下方按鈕下載最新的 <code>trilingo-extension.zip</code>，並在下載完成後將其**解壓縮**。
+        </p>
+        <button class="btn-download" onclick="downloadTrilingoZip()">📦 一鍵打包下載 trilingo-extension.zip</button>
+    </div>
+
+    <div class="step-box" style="border-left-color: #fd7e14;">
+        <span class="step-num" style="color: #fd7e14;">步驟二：開啟擴充功能開發者模式</span>
+        <ol>
+            <li>在 Chrome 網址列輸入 <span class="code-link">chrome://extensions/</span> 並前往。</li>
+            <li>將右上角的 <strong>「開發者模式」</strong> 切換為 <strong>開啟</strong>。</li>
+            <li>*(重要)* 如果您先前曾載入過舊版本的工具箱，請先點擊舊版卡片上的**「移除」**以避免衝突。</li>
+        </ol>
+    </div>
+
+    <div class="step-box" style="border-left-color: #1a73e8;">
+        <span class="step-num" style="color: #1a73e8;">步驟三：載入 Trilingo 擴充功能</span>
+        <ol>
+            <li>點擊左上角 <strong>「載入未解包擴充功能」</strong> 按鈕。</li>
+            <li>選擇您剛剛解壓縮出來、含有程式碼檔案的整個資料夾。</li>
+            <li>**大功告成！** 你的專屬 Trilingo 隨身譯已正式在瀏覽器上架。</li>
+        </ol>
+    </div>
+</div>
+
+<script>
+    function downloadTrilingoZip() {
+        if (typeof JSZip === 'undefined') {
+            alert('組件庫載入中，請稍候重試。');
+            return;
+        }
+
+        const zip = new JSZip();
+
+        // 1. 正式命名設定檔
+        const manifestContent = `{
+  "manifest_version": 3,
+  "name": "Trilingo 智慧隨身譯",
+  "version": "2.0",
+  "description": "英、日、法三語系網頁劃詞即時翻譯、真人發音與智慧生字本儲存",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"]
+    }
+  ]
+}`;
+
+        // 2. 核心代碼更名與 UI 優化
+        const jsContent = `const style = document.createElement('style');
+style.textContent = \`
+    #trilingo-toolbox { position: fixed !important; top: 0 !important; right: -360px !important; width: 350px !important; height: 100vh !important; background: #ffffff !important; box-shadow: -5px 0 25px rgba(0,0,0,0.15) !important; z-index: 2147483647 !important; transition: right 0.3s cubic-bezier(0.1, 0.9, 0.2, 1) !important; font-family: 'Segoe UI', Arial, sans-serif !important; border-left: 6px solid #1a73e8 !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; }
+    #trilingo-toolbox.open { right: 0 !important; }
+    #trilingo-trigger { position: absolute !important; left: -50px !important; top: 120px !important; width: 50px !important; height: 60px !important; background: #1a73e8 !important; color: white !important; border-radius: 8px 0 0 8px !important; cursor: pointer !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; font-size: 13px !important; font-weight: bold !important; box-shadow: -2px 2px 8px rgba(0,0,0,0.1) !important; }
+    .trilingo-header { background: #1a73e8 !important; color: white !important; padding: 15px !important; font-size: 16px !important; display: flex !important; justify-content: space-between !important; font-weight: bold !important; align-items: center !important; }
+    .trilingo-body { padding: 15px !important; color: #333 !important; flex: 1 !important; overflow-y: auto !important; box-sizing: border-box !important; }
+    .trilingo-title { font-size: 13px !important; color: #555 !important; font-weight: bold !important; margin: 15px 0 6px 0 !important; border-left: 3px solid #1a73e8 !important; padding-left: 6px !important; display: flex !important; justify-content: space-between !important; align-items: center !important; }
+    .trilingo-box { background: #f8f9fa !important; border: 1px solid #e9ecef !important; padding: 12px !important; border-radius: 6px !important; min-height: 45px !important; font-size: 14px !important; line-height: 1.5 !important; word-break: break-word !important; position: relative !important; }
+    .trilingo-speaker { cursor: pointer !important; font-size: 13px !important; margin-left: 8px !important; color: #1a73e8 !important; background: #e8f0fe !important; padding: 2px 8px !important; border-radius: 4px !important; font-weight: normal !important;}
+    .trilingo-speaker:hover { background: #d2e3fc !important; }
+    .trilingo-btn-add { width: 100% !important; padding: 10px !important; background: #28a745 !important; color: white !important; border: none !important; border-radius: 6px !important; cursor: pointer !important; font-weight: bold !important; margin-top: 10px !important; font-size: 13px !important; display: none; }
+    .trilingo-btn-add:hover { background: #218838 !important; }
+    .trilingo-v-list { list-style: none !important; padding: 0 !important; margin: 0 !important; }
+    .trilingo-v-item { display: flex !important; justify-content: space-between !important; align-items: center !important; padding: 8px !important; background: #fff !important; border: 1px solid #eee !important; border-radius: 4px !important; margin-bottom: 5px !important; font-size: 13px !important; }
+    .trilingo-v-del { color: #dc3545 !important; cursor: pointer !important; font-weight: bold !important; font-size: 16px !important; padding: 0 5px !important; }
+\`;
+document.head.appendChild(style);
+
+const toolbox = document.createElement('div');
+toolbox.id = 'trilingo-toolbox';
+toolbox.innerHTML = \`
+    <div id="trilingo-trigger">译</div>
+    <div class="trilingo-header"><span>Trilingo Pocket</span><span id="trilingo-close" style="cursor:pointer; font-size:22px;">×</span></div>
+    <div class="trilingo-body">
+        <div class="trilingo-title">
+            <span>原文段落 <span id="trilingo-lang" style="background:#6c757d; color:white; padding:2px 6px; border-radius:10px; font-size:10px; margin-left:5px;">偵測中</span></span>
+            <span id="trilingo-play" class="trilingo-speaker">🔊 發音</span>
+        </div>
+        <div id="trilingo-src" class="trilingo-box" style="font-weight:bold; color:#111;">尚未選取文字</div>
+        
+        <div class="trilingo-title">即時翻譯 (繁中)</div>
+        <div id="trilingo-res" class="trilingo-box" style="color:#2b8a3e; background:#f4fbf6 !important; border-color:#d3f9d8 !important;">請選取網頁上的英文、日文或法文...</div>
+        
+        <button id="trilingo-add-btn" class="trilingo-btn-add">＋ 儲存至隨身生字本</button>
+        
+        <hr style="border:0; border-top:1px solid #eee; margin:20px 0 !important;">
+        
+        <div class="trilingo-title">智慧生字本</div>
+        <ul id="trilingo-v-list" class="trilingo-v-list"></ul>
+    </div>
+\`;
+document.body.appendChild(toolbox);
+
+const trigger = document.getElementById('trilingo-trigger');
+const closeBtn = document.getElementById('trilingo-close');
+const srcOut = document.getElementById('trilingo-src');
+const resOut = document.getElementById('trilingo-res');
+const langBadge = document.getElementById('trilingo-lang');
+const playBtn = document.getElementById('trilingo-play');
+const addBtn = document.getElementById('trilingo-add-btn');
+const vocabListUI = document.getElementById('trilingo-v-list');
+
+let currentLang = 'en';
+
+function loadVocab() {
+    chrome.storage.local.get({vocabList: []}, (result) => {
+        const list = result.vocabList;
+        vocabListUI.innerHTML = '';
+        if(list.length === 0) {
+            vocabListUI.innerHTML = '<li style="color:#999; text-align:center; font-size:12px; padding:10px;">生字本尚無資料</li>';
+            return;
+        }
+        list.forEach((item, index) => {
+            const li = document.createElement('li');
+            li.className = 'trilingo-v-item';
+            li.innerHTML = \`
+                <div style="max-width:280px; word-break:break-all;">
+                    <strong>\${item.word}</strong> <span style="color:#666; font-size:11px;">(\${item.trans})</span>
+                </div>
+                <span class="trilingo-v-del" data-idx="\${index}">×</span>
+            \`;
+            vocabListUI.appendChild(li);
+        });
+    });
+}
+
+vocabListUI.addEventListener('click', (e) => {
+    if(e.target.classList.contains('trilingo-v-del')) {
+        const index = parseInt(e.target.getAttribute('data-idx'));
+        chrome.storage.local.get({vocabList: []}, (result) => {
+            let list = result.vocabList;
+            list.splice(index, 1);
+            chrome.storage.local.set({vocabList: list}, () => { loadVocab(); });
+        });
+    }
+});
+
+addBtn.addEventListener('click', () => {
+    const word = srcOut.innerText;
+    const trans = resOut.innerText;
+    if(!word || trans.includes('請選取網頁') || trans.includes('翻譯中')) return;
+    
+    chrome.storage.local.get({vocabList: []}, (result) => {
+        let list = result.vocabList;
+        if(!list.some(item => item.word.toLowerCase() === word.toLowerCase())) {
+            list.push({ word, trans });
+            chrome.storage.local.set({vocabList: list}, () => {
+                loadVocab();
+                addBtn.style.display = 'none';
+            });
+        }
+    });
+});
+
+playBtn.addEventListener('click', () => {
+    const text = srcOut.innerText;
+    if(!text || text.includes('尚未選取')) return;
+    
+    const utterance = new SpeechSynthesisUtterance(text);
+    if (currentLang === 'ja') utterance.lang = 'ja-JP';
+    else if (currentLang === 'fr') utterance.lang = 'fr-FR';
+    else utterance.lang = 'en-US';
+    
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+});
+
+trigger.addEventListener('click', () => { toolbox.classList.toggle('open'); loadVocab(); });
+closeBtn.addEventListener('click', () => toolbox.classList.remove('open'));
+
+document.addEventListener('mouseup', () => {
+    let selectedText = window.getSelection().toString().trim();
+    selectedText = selectedText.replace(/\\r?\\n|\\r/g, " ").replace(/\\s+/g, " ");
+    
+    if (selectedText.length > 1) {
+        if (/[\\u3040-\\u309F\\u30A0-\\u30FF\\u4E00-\\u9FFF]/.test(selectedText) && !/[a-zA-Z]/.test(selectedText)) {
+            currentLang = 'ja';
+            langBadge.innerText = '日語';
+            langBadge.style.background = '#e63946';
+        } else if (/[éèàùçâêîôûëïüŒœ]/.test(selectedText)) {
+            currentLang = 'fr';
+            langBadge.innerText = '法語';
+            langBadge.style.background = '#002395';
+        } else if (/[A-Za-z]/.test(selectedText)) {
+            currentLang = 'en';
+            langBadge.innerText = '英語';
+            langBadge.style.background = '#1a73e8';
+        } else {
+            return;
+        }
+
+        srcOut.innerText = selectedText;
+        resOut.innerText = "Trilingo 正在精準翻譯...";
+        addBtn.style.display = 'none';
+        toolbox.classList.add('open');
+        
+        fetch(\`https://api.mymemory.translated.net/get?q=\${encodeURIComponent(selectedText)}&langpair=\${currentLang}|zh-TW\`)
+            .then(res => res.json())
+            .then(data => {
+                if(data.responseData && data.responseData.translatedText) {
+                    resOut.innerText = data.responseData.translatedText;
+                    addBtn.style.display = 'block';
+                }
+            })
+            .catch(() => {
+                resOut.innerText = "服務暫時忙碌。";
+            });
+    }
+});
+
+loadVocab();`;
+
+        // 寫入打包
+        zip.file("manifest.json", manifestContent);
+        zip.file("content.js", jsContent);
+
+        zip.generateAsync({ type: "blob" })
+        .then(function(content) {
+            const url = URL.createObjectURL(content);
+            const element = document.createElement('a');
+            element.href = url;
+            element.download = "trilingo-extension.zip";
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+            URL.revokeObjectURL(url);
+        })
+        .catch(function(err) {
+            alert('打包失敗：' + err);
+        });
+    }
+</script>
+
+</body>
+</html>
